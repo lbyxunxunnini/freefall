@@ -3,6 +3,7 @@ server that speaks /v1/chat/completions. OpenRouter subclasses this."""
 
 from __future__ import annotations
 
+import uuid
 from typing import AsyncIterator, Sequence
 from urllib.parse import urlsplit
 
@@ -53,6 +54,7 @@ class OpenAICompatibleProvider:
         vendor: str | None = None,
         think_off: bool = False,
         reasoning_effort: str = "",
+        extra_headers: dict[str, str] | None = None,
     ):
         if vendor:
             self.vendor = vendor
@@ -62,6 +64,7 @@ class OpenAICompatibleProvider:
         # Config reasoning_effort, only from create() below: the OpenRouter,
         # DeepSeek and Vercel subclasses build their own and never send it.
         self.reasoning_effort = reasoning_effort.strip()
+        self.extra_headers = dict(extra_headers or {})
         self.model = model
         self.name = f"{self.vendor}:{model}"
         self._key = api_key
@@ -73,6 +76,7 @@ class OpenAICompatibleProvider:
         h = {"content-type": "application/json"}
         if self._key:
             h["authorization"] = f"Bearer {self._key}"
+        h.update(self.extra_headers)
         return h
 
     def payload(self, messages: list[Message], images: Sequence[Frame], max_tokens: int) -> dict:
@@ -135,6 +139,12 @@ def create(model: str, config, vendor: str = "openai-compatible") -> OpenAICompa
     key_vendor = vendor if vendor in config.key_envs else "openai-compatible"
     base_url = config.base_url(vendor)
     think_off = is_ollama(vendor, base_url) and not config.ollama_think(model)
+    host = (urlsplit(base_url).hostname or "").lower()
+    extra_headers: dict[str, str] = {}
+    if host == "opencode.ai" or host.endswith(".opencode.ai"):
+        # OpenCode Go requires a stable per-conversation id for routing and
+        # prompt caching. One provider instance serves one app session.
+        extra_headers["x-opencode-session"] = uuid.uuid4().hex
     return OpenAICompatibleProvider(
         model,
         config.api_key(key_vendor),
@@ -142,4 +152,5 @@ def create(model: str, config, vendor: str = "openai-compatible") -> OpenAICompa
         vendor=vendor,
         think_off=think_off,
         reasoning_effort=config.reasoning_effort,
+        extra_headers=extra_headers,
     )

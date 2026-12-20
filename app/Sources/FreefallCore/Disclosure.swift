@@ -48,6 +48,7 @@ public enum Disclosure {
     /// The planner's recipient as people read it: "OpenAI", or for a router
     /// that passes the request on, "OpenRouter (Google model)".
     public static func plannerName(provider: String, model: String?) -> String? {
+        if provider == "OpenCode Go" { return "OpenCode" }
         guard let company = company(vendor: BrainLaunch.provider(named: provider).vendor) else { return nil }
         guard let model, let routed = modelCompany(model), routed != company else { return company }
         return "\(company)（\(routed) 模型）"
@@ -83,6 +84,10 @@ public enum Disclosure {
         if offlineSpecs.contains(vendor) { return nil }
         if vendor == "structured" { return recipient(spec: rest, baseURL: baseURL) }  // structured:<provider spec>
         if vendor == "jev" || vendor == "typesafe", rest.lowercased().hasPrefix("openrouter:") { return "OpenRouter" }
+        if vendor == "openai-compatible" {
+            let host = baseURL(vendor).flatMap { URL(string: $0)?.host?.lowercased() } ?? ""
+            if host == "opencode.ai" || host.hasSuffix(".opencode.ai") { return "OpenCode" }
+        }
         if let label = selfHosted[vendor] { return remoteServer(baseURL: baseURL(vendor), label: label) }
         guard let company = company(vendor: vendor) else { return vendor }
         if let routed = modelCompany(rest), routed != company { return "\(company)（\(routed) 模型）" }
