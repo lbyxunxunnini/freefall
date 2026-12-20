@@ -23,7 +23,7 @@ public final class DrawingStore: ObservableObject {
 
     /// Add a drawing. Throws `draw_limit` (too many kept or on screen) or `draw_paused`.
     public func add(_ item: DrawItem, element: AXNode? = nil) throws {
-        if paused { throw DrawError.limit("draw_paused: the user turned drawing off") }
+        if paused { throw DrawError.limit("draw_paused: 用户已关闭绘制功能") }
         let evicted = try board.add(item)
         for id in evicted { forget(id) }
         if let element { elements[item.id] = element }
@@ -353,12 +353,12 @@ public final class DrawOverlayController {
     }
 
     func menu(for id: String, event: NSEvent, in panel: DrawPanel) {
-        let m = NSMenu(title: "Drawing")
-        m.addItem(BlockMenuItem("Erase this drawing") { [weak self] in self?.store.dismiss(id: id) })
+        let m = NSMenu(title: "绘制")
+        m.addItem(BlockMenuItem("擦除此处绘制") { [weak self] in self?.store.dismiss(id: id) })
         if let w = store.items.first(where: { $0.id == id })?.window {
-            m.addItem(BlockMenuItem("Erase drawings in this window") { [weak self] in self?.store.dismiss(window: w, byUser: true) })
+            m.addItem(BlockMenuItem("擦除该窗口中的绘制") { [weak self] in self?.store.dismiss(window: w, byUser: true) })
         }
-        m.addItem(BlockMenuItem("Erase all drawings") { [weak self] in self?.store.clear(byUser: true) })
+        m.addItem(BlockMenuItem("擦除全部绘制") { [weak self] in self?.store.clear(byUser: true) })
         if let v = panel.contentView { NSMenu.popUpContextMenu(m, with: event, for: v) }
     }
 

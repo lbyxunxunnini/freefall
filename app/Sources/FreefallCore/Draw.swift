@@ -146,25 +146,25 @@ public enum DrawParser {
         if shape == .card || shape == .answer {
             let limit = shape == .card ? DrawLimits.maxCard : DrawLimits.maxAnswer
             let s = t.trimmingCharacters(in: .whitespacesAndNewlines)
-            if s.isEmpty { throw Failure.bad("\(shape.rawValue) needs text") }
-            if s.count > limit { throw Failure.bad("\(shape.rawValue) text longer than \(limit) chars") }
-            if !printable(s, allowNewlines: true) { throw Failure.bad("\(shape.rawValue) text has control characters") }
+            if s.isEmpty { throw Failure.bad("\(shape.rawValue) 需要文本") }
+            if s.count > limit { throw Failure.bad("\(shape.rawValue) 文本超过 \(limit) 个字符") }
+            if !printable(s, allowNewlines: true) { throw Failure.bad("\(shape.rawValue) 文本包含控制字符") }
             let plain = stripLinks(s)
             if asksForSecret(plain) { throw Failure.bad(secretRefusal(shape)) }
             return plain
         }
         let s = t.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
         let limit = shape == .text ? DrawLimits.maxText : DrawLimits.maxLabel
-        if shape.needsText && s.isEmpty { throw Failure.bad("\(shape.rawValue) needs text") }
+        if shape.needsText && s.isEmpty { throw Failure.bad("\(shape.rawValue) 需要文本") }
         if s.count > limit || !printable(s) {
-            throw Failure.bad("\(shape.rawValue) text must be 1-\(limit) printable chars on one line")
+            throw Failure.bad("\(shape.rawValue) 文本必须为一行 1-\(limit) 个可打印字符")
         }
         if asksForSecret(s) { throw Failure.bad(secretRefusal(shape)) }
         return s
     }
 
     static func secretRefusal(_ shape: DrawShape) -> String {
-        "\(shape.rawValue) text asks for a password or code: Freefall never asks for one on screen"
+        "\(shape.rawValue) 文本在索要密码或验证码：Freefall 绝不会在屏幕上索要这些信息"
     }
 
     /// Icons a drawing may not wear (they would pass a mark off as the system's).
@@ -196,7 +196,7 @@ public enum DrawParser {
             if o.hasPrefix("@") || (key == "id" && eq) {
                 let name = o.hasPrefix("@") ? String(o.dropFirst()) : value
                 guard name.range(of: #"^[A-Za-z0-9_-]{1,24}$"#, options: .regularExpression) != nil else {
-                    throw Failure.bad("bad id '\(o)': 1-24 letters, digits, - or _")
+                    throw Failure.bad("无效的 id '\(o)'：1-24 个字母、数字、- 或 _")
                 }
                 spec.id = name
             } else if key == "keep" && !eq {
@@ -209,45 +209,45 @@ public enum DrawParser {
                     spec.color = c.lowercased()
                 } else if c.range(of: #"^#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$"#, options: .regularExpression) != nil {
                     if c.count == 9, let a = Int(c.suffix(2), radix: 16), a < minAlpha {
-                        throw Failure.bad("color '\(c)' is nearly invisible: alpha at least \(String(format: "%02x", minAlpha))")
+                        throw Failure.bad("颜色 '\(c)' 几乎不可见：alpha 至少为 \(String(format: "%02x", minAlpha))")
                     }
                     spec.color = c.lowercased()
                 } else {
-                    throw Failure.bad("unknown color '\(c)': use a name (red, orange, yellow, green, mint, teal...) or #RRGGBB")
+                    throw Failure.bad("未知颜色 '\(c)'：请使用颜色名（red、orange、yellow、green、mint、teal 等）或 #RRGGBB")
                 }
             } else if key == "icon" && eq && spec.shape.takesIcon {
                 guard value.range(of: #"^[a-z0-9.]{1,48}$"#, options: .regularExpression) != nil else {
-                    throw Failure.bad("bad icon '\(value)': an SF Symbol name like star.fill")
+                    throw Failure.bad("无效的 icon '\(value)'：请使用类似 star.fill 的 SF Symbol 名称")
                 }
                 if refusedIcons.contains(value) {
-                    throw Failure.bad("icon '\(value)' is not allowed: a drawing never wears the system's marks")
+                    throw Failure.bad("不允许使用 icon '\(value)'：绘图绝不使用系统标识")
                 }
                 spec.icon = value
             } else if key == "width" && eq && spec.shape.takesWidth {
                 guard let w = number(value), (1...DrawLimits.maxWidth).contains(w) else {
-                    throw Failure.bad("width must be 1-\(DrawLimits.maxWidth)")
+                    throw Failure.bad("width 必须为 1-\(DrawLimits.maxWidth)")
                 }
                 spec.width = w
             } else if key == "speed" && eq && spec.shape.paced {
                 guard let s = DrawLimits.speedPresets[value.lowercased()] ?? number(value),
                       (DrawLimits.minSpeed...DrawLimits.maxSpeed).contains(s) else {
-                    throw Failure.bad("speed must be slow, normal, fast or \(DrawLimits.minSpeed)-\(DrawLimits.maxSpeed)")
+                    throw Failure.bad("speed 必须为 slow、normal、fast 或 \(DrawLimits.minSpeed)-\(DrawLimits.maxSpeed)")
                 }
                 spec.speed = s
             } else {
-                throw Failure.bad("unknown \(verb) option '\(o)'")
+                throw Failure.bad("未知的 \(verb) 选项 '\(o)'")
             }
         }
     }
 
     static let needs: [DrawShape: String] = [
-        .box: "box needs X Y W H or #N", .highlight: "highlight needs X Y W H", .ellipse: "ellipse needs X Y W H or #N",
-        .circle: "circle needs X Y R", .line: "line needs X1 Y1 X2 Y2", .arrow: "arrow needs X1 Y1 X2 Y2",
-        .label: "label needs X Y \"text\" or #N \"text\"", .card: "card needs X Y \"text\" or #N \"text\"",
-        .text: "text needs X Y \"text\"", .stroke: "stroke needs 2-48 points: X1 Y1 X2 Y2 ...",
-        .pen: "pen needs X Y then moves DX DY", .marker: "marker needs X Y then moves DX DY",
-        .step: "step needs K X Y or K #N", .erase: "erase needs @id or X Y W H",
-        .answer: "answer needs \"text\" (answer \"...\", answer #N \"...\", answer X Y \"...\")",
+        .box: "box 需要 X Y W H 或 #N", .highlight: "highlight 需要 X Y W H", .ellipse: "ellipse 需要 X Y W H 或 #N",
+        .circle: "circle 需要 X Y R", .line: "line 需要 X1 Y1 X2 Y2", .arrow: "arrow 需要 X1 Y1 X2 Y2",
+        .label: "label 需要 X Y \"text\" 或 #N \"text\"", .card: "card 需要 X Y \"text\" 或 #N \"text\"",
+        .text: "text 需要 X Y \"text\"", .stroke: "stroke 需要 2-48 个点：X1 Y1 X2 Y2 ...",
+        .pen: "pen 需要 X Y，之后是位移 DX DY", .marker: "marker 需要 X Y，之后是位移 DX DY",
+        .step: "step 需要 K X Y 或 K #N", .erase: "erase 需要 @id 或 X Y W H",
+        .answer: "answer 需要 \"text\"（answer \"...\"、answer #N \"...\"、answer X Y \"...\"）",
     ]
     static let counts: [DrawShape: Int] = [.box: 4, .highlight: 4, .ellipse: 4, .circle: 3, .line: 4, .arrow: 4,
                                            .label: 2, .card: 2, .text: 2]
@@ -260,7 +260,7 @@ public enum DrawParser {
         func bad(_ r: String) -> ParsedLine.Result? { proseOK ? nil : .rejected(r) }
         if verb == "clear" { return rest.isEmpty ? .command(.clearInk) : nil }
         guard let shape = DrawShape(rawValue: verb) else { return nil }
-        guard var toks = tokens(rest) else { return bad("unterminated quoted string") }
+        guard var toks = tokens(rest) else { return bad("引号字符串未闭合") }
         if shape == .answer, let f = toks.first, f.hasPrefix(":") {
             toks[0] = String(f.dropFirst())
             if toks[0].isEmpty { toks.removeFirst() }
@@ -282,13 +282,13 @@ public enum DrawParser {
         do {
             if shape == .step {
                 guard let k = number(first) else { throw Failure.bad(needs[.step]!) }
-                guard (1...DrawLimits.maxStep).contains(k) else { throw Failure.bad("step number must be 1-\(DrawLimits.maxStep)") }
+                guard (1...DrawLimits.maxStep).contains(k) else { throw Failure.bad("step 编号必须为 1-\(DrawLimits.maxStep)") }
                 spec.step = k
                 i = 1
             }
             if i < toks.count, let n = elementRef(toks[i]) {
-                guard shape.takesElement else { throw Failure.bad("\(verb) takes coordinates, not #N") }
-                guard (1...CommandParser.maxElementID).contains(n) else { throw Failure.bad("no element #\(n) in the table") }
+                guard shape.takesElement else { throw Failure.bad("\(verb) 接受坐标，不接受 #N") }
+                guard (1...CommandParser.maxElementID).contains(n) else { throw Failure.bad("表格中没有元素 #\(n)") }
                 spec.element = n
                 i += 1
             } else {
@@ -296,7 +296,7 @@ public enum DrawParser {
             }
             if i < toks.count, quoted(toks[i]) {
                 let t = try text(toks[i], shape)
-                guard shape.takesLabel || shape.needsText else { throw Failure.bad("\(verb) takes no text") }
+                guard shape.takesLabel || shape.needsText else { throw Failure.bad("\(verb) 不接受文本") }
                 spec.text = t
                 i += 1
             }
@@ -308,7 +308,7 @@ public enum DrawParser {
         } catch Failure.bad(let r) {
             return bad(r)
         } catch {
-            return bad("bad \(verb) line")
+            return bad("无效的 \(verb) 行")
         }
         if spec.text == "" { spec.text = nil }
         return .command(.draw(spec))
@@ -327,7 +327,7 @@ public enum DrawParser {
                 guard n % 2 == 0, (4...2 * DrawLimits.maxStrokePoints).contains(n) else { throw Failure.bad(needs[.stroke]!) }
             case .pen, .marker:
                 guard n % 2 == 0, (4...2 + 2 * DrawLimits.maxInkMoves).contains(n) else {
-                    throw Failure.bad("\(verb) needs X Y then 1-\(DrawLimits.maxInkMoves) moves DX DY")
+                    throw Failure.bad("\(verb) 需要 X Y，之后是 1-\(DrawLimits.maxInkMoves) 个位移 DX DY")
                 }
             case .erase:
                 if n == 0 && spec.id != nil && spec.color == nil && !spec.keep && spec.icon == nil {
@@ -342,30 +342,30 @@ public enum DrawParser {
         switch shape {
         case .box, .highlight, .ellipse, .erase where n == 4:
             let (x, y, bw, bh) = (nums[0], nums[1], nums[2], nums[3])
-            if !inBounds(x, y) { throw Failure.bad("\(verb) corner \(x),\(y) outside screenshot") }
-            if bw <= 0 || bh <= 0 { throw Failure.bad("\(verb) needs positive W H") }
-            if let w, let h, x + bw > w || y + bh > h { throw Failure.bad("\(verb) \(x),\(y) \(bw)x\(bh) runs outside screenshot") }
+            if !inBounds(x, y) { throw Failure.bad("\(verb) 的角点 \(x),\(y) 超出截图范围") }
+            if bw <= 0 || bh <= 0 { throw Failure.bad("\(verb) 需要正的 W H") }
+            if let w, let h, x + bw > w || y + bh > h { throw Failure.bad("\(verb) \(x),\(y) \(bw)x\(bh) 超出截图范围") }
         case .circle:
-            if !inBounds(nums[0], nums[1]) { throw Failure.bad("circle centre \(nums[0]),\(nums[1]) outside screenshot") }
-            if nums[2] <= 0 { throw Failure.bad("circle needs a positive R") }
-            if let w, let h, nums[2] > max(w, h) { throw Failure.bad("circle R larger than the screenshot") }
+            if !inBounds(nums[0], nums[1]) { throw Failure.bad("circle 圆心 \(nums[0]),\(nums[1]) 超出截图范围") }
+            if nums[2] <= 0 { throw Failure.bad("circle 需要正的 R") }
+            if let w, let h, nums[2] > max(w, h) { throw Failure.bad("circle 的 R 大于截图") }
         case .line, .arrow:
-            if !(inBounds(nums[0], nums[1]) && inBounds(nums[2], nums[3])) { throw Failure.bad("\(verb) point outside screenshot") }
-            if nums[0] == nums[2] && nums[1] == nums[3] { throw Failure.bad("\(verb) needs two different points") }
+            if !(inBounds(nums[0], nums[1]) && inBounds(nums[2], nums[3])) { throw Failure.bad("\(verb) 的点超出截图范围") }
+            if nums[0] == nums[2] && nums[1] == nums[3] { throw Failure.bad("\(verb) 需要两个不同的点") }
         case .stroke:
             for j in stride(from: 0, to: n, by: 2) where !inBounds(nums[j], nums[j + 1]) {
-                throw Failure.bad("stroke point outside screenshot")
+                throw Failure.bad("stroke 的点超出截图范围")
             }
         case .pen, .marker:
             var cx = nums[0], cy = nums[1]
-            if !inBounds(cx, cy) { throw Failure.bad("\(verb) start \(cx),\(cy) outside screenshot") }
+            if !inBounds(cx, cy) { throw Failure.bad("\(verb) 起点 \(cx),\(cy) 超出截图范围") }
             for j in stride(from: 2, to: n, by: 2) {
                 cx += nums[j]
                 cy += nums[j + 1]
-                if !inBounds(cx, cy) { throw Failure.bad("\(verb) runs outside screenshot at \(cx),\(cy)") }
+                if !inBounds(cx, cy) { throw Failure.bad("\(verb) 在 \(cx),\(cy) 处超出截图范围") }
             }
         default:
-            if n == 2, !inBounds(nums[0], nums[1]) { throw Failure.bad("\(verb) \(nums[0]),\(nums[1]) outside screenshot") }
+            if n == 2, !inBounds(nums[0], nums[1]) { throw Failure.bad("\(verb) \(nums[0]),\(nums[1]) 超出截图范围") }
         }
         spec.nums = nums
     }

@@ -44,14 +44,14 @@ extension AppState {
     }
 
     func copyReport() {
-        answerNote = pasteboard.write(diagnosticReport()) ? "Report copied" : "Could not copy"
+        answerNote = pasteboard.write(diagnosticReport()) ? "报告已复制" : "无法复制"
     }
 
     static func macModel() -> String {
         var size = 0
-        guard sysctlbyname("hw.model", nil, &size, nil, 0) == 0, size > 0 else { return "unknown" }
+        guard sysctlbyname("hw.model", nil, &size, nil, 0) == 0, size > 0 else { return "未知" }
         var bytes = [CChar](repeating: 0, count: size)
-        guard sysctlbyname("hw.model", &bytes, &size, nil, 0) == 0 else { return "unknown" }
+        guard sysctlbyname("hw.model", &bytes, &size, nil, 0) == 0 else { return "未知" }
         return String(cString: bytes)
     }
 }

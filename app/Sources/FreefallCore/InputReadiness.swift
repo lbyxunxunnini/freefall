@@ -62,13 +62,13 @@ public enum InputReadiness {
         public let full: String
     }
 
-    static let settings = "System Settings > Privacy & Security"
+    static let settings = "系统设置 > 隐私与安全性"
 
     public static func screenRecording() -> Problem {
-        Problem(id: "screen-recording", short: "Allow Screen Recording for Freefall",
-                full: "Freefall cannot see the screen: Screen Recording is off for Freefall. Open \(settings) > "
-                    + "Screen & System Audio Recording, turn on Freefall (not your terminal), then quit and reopen Freefall. "
-                    + "If it is already on, remove Freefall with - and add this copy with +.")
+        Problem(id: "screen-recording", short: "允许 Freefall 使用屏幕录制",
+                full: "Freefall 无法查看屏幕：Freefall 的屏幕录制权限已关闭。打开 \(settings) > "
+                    + "屏幕与系统音频录制，开启 Freefall（不是你的终端），然后退出并重新打开 Freefall。"
+                    + "如果已经开启，请用 - 移除 Freefall，再用 + 添加当前这份副本。")
     }
 
     /// Settings note for a switch that is on in System Settings but does not
@@ -76,21 +76,20 @@ public enum InputReadiness {
     /// (an update or a rebuild changes the signature). Nil when nothing is off.
     public static func staleGrantNote(_ p: Permissions, controlName: String = ControlPermission.name()) -> String? {
         var off: [String] = []
-        if !p.screenRecordingWorks { off.append("Screen Recording") }
+        if !p.screenRecordingWorks { off.append("屏幕录制") }
         if !p.accessibility { off.append(controlName) }
         guard !off.isEmpty else { return nil }
-        return "Already on for Freefall in System Settings? macOS can keep the entry of an older copy after an "
-            + "update or a rebuild. In \(off.joined(separator: " and ")), select Freefall, remove it with -, "
-            + "add this copy with +, then quit and reopen Freefall."
+        return "在系统设置中 Freefall 的权限已经显示开启？更新或重新构建后，macOS 可能仍保留旧副本的条目。"
+            + "在\(off.joined(separator: "和"))中，选择 Freefall，用 - 移除，再用 + 添加当前这份副本，然后退出并重新打开 Freefall。"
     }
 
     public static func accessibility(controlName: String = ControlPermission.name()) -> Problem {
         Problem(id: "accessibility",
-                short: controlName == "Accessibility" ? "Allow Accessibility for Freefall" : "Allow Freefall in Protection Override",
-                full: "Freefall cannot read or use other apps: \(controlName) is off for Freefall, so no screen is sent "
-                    + "and nothing is clicked or typed. Open \(settings) > \(controlName), turn on Freefall "
-                    + "(not your terminal). If it is already on, turn it off and on again, or remove Freefall with - "
-                    + "and add this copy with +.")
+                short: controlName == "辅助功能" || controlName == "Accessibility" ? "允许 Freefall 使用辅助功能" : "在保护覆盖中允许 Freefall",
+                full: "Freefall 无法读取或操作其他应用：Freefall 的 \(controlName) 权限已关闭，因此不会发送屏幕内容，"
+                    + "也不会点击或输入任何内容。打开 \(settings) > \(controlName)，开启 Freefall"
+                    + "（不是你的终端）。如果已经开启，请先关闭再重新开启，或用 - 移除 Freefall，"
+                    + "再用 + 添加当前这份副本。")
     }
 
     public static func microphone(_ state: Microphone) -> Problem? {
@@ -98,13 +97,13 @@ public enum InputReadiness {
         case .allowed, .notAsked:
             return nil  // not asked yet: starting the mic asks macOS
         case .denied:
-            return Problem(id: "microphone", short: "Allow the microphone for Freefall",
-                           full: "Freefall cannot hear you: the microphone is off for Freefall. Open \(settings) > "
-                               + "Microphone and turn on Freefall, or type your request instead.")
+            return Problem(id: "microphone", short: "允许 Freefall 使用麦克风",
+                           full: "Freefall 听不到你：Freefall 的麦克风权限已关闭。打开 \(settings) > "
+                               + "麦克风并开启 Freefall，或改为输入请求。")
         case .restricted:
-            return Problem(id: "microphone", short: "The microphone is blocked here",
-                           full: "Freefall cannot hear you: the microphone is restricted on this Mac (by a profile "
-                               + "or Screen Time). Type your request instead.")
+            return Problem(id: "microphone", short: "麦克风在此设备上被阻止",
+                           full: "Freefall 听不到你：这台 Mac 上的麦克风受到限制（由描述文件"
+                               + "或屏幕使用时间）。请改为输入请求。")
         }
     }
 

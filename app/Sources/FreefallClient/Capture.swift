@@ -130,8 +130,8 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         if stopped { throw Self.stoppedError }  // stop() during the startup wait
         let plan = CaptureSource.choose(mode: options.mode, targetApp: options.targetApp, appCapturable: targetApp != nil)
         if plan == .refuse {
-            let why = options.targetApp.map { "target app '\($0)' has no capturable window; not capturing anything else" }
-                ?? "Private mode needs an app to share; not capturing anything"
+            let why = options.targetApp.map { "目标应用“\($0)”没有可捕获的窗口；不会捕获其他内容" }
+                ?? "私密模式需要一个共享应用；不会捕获任何内容"
             throw NSError(domain: "Freefall", code: 2, userInfo: [NSLocalizedDescriptionKey: why])
         }
         // With a target app, capture the display that holds its first
@@ -143,7 +143,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
             displayID = d.displayID
         }
         guard let scDisplay = content.displays.first(where: { $0.displayID == displayID }) ?? content.displays.first else {
-            throw NSError(domain: "Freefall", code: 1, userInfo: [NSLocalizedDescriptionKey: "no display to capture"])
+            throw NSError(domain: "Freefall", code: 1, userInfo: [NSLocalizedDescriptionKey: "没有可捕获的显示器"])
         }
         fullDisplay = Displays.geometry(for: scDisplay.displayID)
         display = fullDisplay
@@ -184,7 +184,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
         if stopped { stop() }  // stop() raced the asynchronous start
     }
 
-    static let stoppedError = NSError(domain: "Freefall", code: 3, userInfo: [NSLocalizedDescriptionKey: "capture stopped"])
+    static let stoppedError = NSError(domain: "Freefall", code: 3, userInfo: [NSLocalizedDescriptionKey: "捕获已停止"])
 
     /// Set once by stop() (or when the bound process goes away); no frame is
     /// emitted afterwards.
@@ -321,7 +321,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
                 guard let move, !self.stopped, self.movingTo == dest else {
                     if move == nil, self.moveFailReported != dest {
                         self.moveFailReported = dest
-                        self.onError?("capture could not follow the shared app to another display; retrying, reconnect if it stays blank")
+                        self.onError?("捕获无法跟随共享应用移到另一台显示器；正在重试，如果画面一直空白请重新连接")
                     }
                     return
                 }
@@ -484,7 +484,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     func wireMaskLog() {
         SecureFieldMask.shared.onLog = { [weak self] in self?.onLog?($0) }
     }
-    public static let needsAccessibility = "Freefall needs Accessibility access to hide password fields, so no screen is sent until it is allowed in System Settings > Privacy & Security > Accessibility."
+    public static let needsAccessibility = "Freefall 需要辅助功能权限才能隐藏密码栏，因此在系统设置 > 隐私与安全性 > 辅助功能中允许之前，不会发送任何屏幕内容。"
 
     /// The fields to mask, or nil when this frame is held.
     func maskFields(_ scope: SecureFieldMask.Scope) -> [CGRect]? {
@@ -514,7 +514,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     }
 
     public func stream(_ stream: SCStream, didStopWithError error: Error) {
-        onError?("capture stopped: \(error.localizedDescription)")
+        onError?("捕获已停止：\(error.localizedDescription)")
     }
 
     public func stream(_ stream: SCStream, didOutputSampleBuffer sb: CMSampleBuffer, of type: SCStreamOutputType) {
@@ -644,7 +644,7 @@ public final class ScreenCapturer: NSObject, SCStreamOutput, SCStreamDelegate {
     func boundAlive(_ id: ProcessIdentity) -> Bool {
         if ProcessIdentity.stillBound(id, current: ProcessIdentity.of(id.pid)) { return true }
         stop()
-        onError?("capture stopped: the target app exited")
+        onError?("捕获已停止：目标应用已退出")
         return false
     }
 

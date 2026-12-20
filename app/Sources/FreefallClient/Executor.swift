@@ -123,11 +123,11 @@ public final class Executor {
     /// local note for the client log and the pill.
     static func offTarget(app: String, blocker: StackedWindow?) -> (error: String, localNote: String?) {
         guard let blocker else {
-            return ("off_target_window: that point is not on a visible part of \(app)'s windows (a gap or the border "
-                + "around them); aim inside a visible part of the app", nil)
+            return ("off_target_window: 该点不在 \(app) 窗口的可见部分内（可能是窗口之间的空隙或边缘）；"
+                + "请指向该应用的可见区域", nil)
         }
         let name = blocker.owner.flatMap { $0.isEmpty ? nil : $0 }
-        return ("off_target_window: blocked by another app's window", name.map { "Blocked by \($0)" } ?? "Blocked by another window")
+        return ("off_target_window: 被其他应用的窗口遮挡", name.map { "被 \($0) 遮挡" } ?? "被另一个窗口遮挡")
     }
 
     /// The real pointer (Quartz points), where a press without a point lands.
@@ -153,11 +153,11 @@ public final class Executor {
     struct TargetLeftFront: Error {}
     /// Keys refused before they are posted; `message` is the outcome's error.
     struct RefusedKeys: Error { let message: String }
-    static let sessionChordRefused = "bad_command: system chord (lock, log out or Force Quit) is never sent"
-    static let appOnlyChordRefused = "bad_command: system shortcut (app search, app switcher, screenshot, Dock, "
-        + "VoiceOver or a focus key) is not sent while keys go only to the shared app"
-    static let modifiedTypeRefused = "bad_command: text is not typed while cmd or control is held (it would run "
-        + "shortcuts); release them first"
+    static let sessionChordRefused = "bad_command: 系统组合键（锁定、退出登录或强制退出）永不发送"
+    static let appOnlyChordRefused = "bad_command: 当按键仅发送给共享应用时，不发送系统快捷键（应用搜索、应用切换器、截屏、程序坞、"
+        + "旁白或焦点键）"
+    static let modifiedTypeRefused = "bad_command: 按住 cmd 或 control 时不输入文本（这会触发"
+        + "快捷键）；请先松开"
     /// Chords loginwindow handles even when posted to one process (control+cmd+q
     /// posted to one pid locked a Mac): refused in every acting mode.
     static let sessionChords: [Set<String>] = [
@@ -197,8 +197,8 @@ public final class Executor {
     /// Private Drive: the shared app's pid once keys went to it.
     private(set) var keyPID: pid_t?
     static func isKey(_ e: OSEvent) -> Bool { e.kind == .keyDown || e.kind == .keyUp || e.kind == .unicode }
-    static let keysOffTarget = "target_not_front: the shared app is not in front; keys would reach another app"
-    static let targetChanged = "target_changed: the shared app left the front while typing; stopped and released held keys"
+    static let keysOffTarget = "target_not_front: 共享应用不在前台；按键会发送到其他应用"
+    static let targetChanged = "target_changed: 输入时共享应用离开了前台；已停止并松开了按住的按键"
     /// How long drive mode waits for the target to come forward after a click.
     public var frontmostWait: Double = 0.5
     /// How long `axType` polls `AXValue` after an AX write returns success, so
@@ -224,7 +224,7 @@ public final class Executor {
     }
 
     /// Guide mode's refusal, for every command that is not guide-safe.
-    public static let guideRefusal = "guide_mode: Guide never acts; point, circle or say instead"
+    public static let guideRefusal = "guide_mode: 引导从不执行操作；请改用指向、画圈或说话"
 
     // MARK: - Target resolution
 
@@ -266,7 +266,7 @@ public final class Executor {
             }
         }
         if cmd.element != nil {  // only executeElement acts on table ids
-            return ExecOutcome(ok: false, error: "bad_command: element commands need an element table", via: "none")
+            return ExecOutcome(ok: false, error: "bad_command: 元素命令需要元素表", via: "none")
         }
         if case .open(let name) = cmd { return open(name) }
         // The picture travels with the wire command; the session calls copyPicture.
@@ -303,7 +303,7 @@ public final class Executor {
                     return ExecOutcome(ok: false, error: "no_target_app", via: "none", planned: planned, cursor: cursor)
                 }
                 if let off = CaptureSource.offTarget(planned, stack: stack, pointer: pointerLocation()) {
-                    let msg = Self.offTarget(app: targetApp ?? "the target app", blocker: off.blocker)
+                    let msg = Self.offTarget(app: targetApp ?? "目标应用", blocker: off.blocker)
                     var out = ExecOutcome(ok: false, error: msg.error, via: "none", planned: planned, cursor: cursor)
                     out.localNote = msg.localNote
                     return out
@@ -834,7 +834,7 @@ public final class Executor {
         func fail(_ why: String) -> ExecOutcome { ExecOutcome(ok: false, error: why, via: "none") }
         if mode == .guide { return fail(Self.guideRefusal) }
         guard let png, !png.isEmpty, png.count <= Self.maxClipboardPNG,
-              png.starts(with: [0x89, 0x50, 0x4E, 0x47]) else { return fail("bad_command: copy came without a picture") }
+              png.starts(with: [0x89, 0x50, 0x4E, 0x47]) else { return fail("bad_command: 复制内容没有附带图片") }
         if mode == .dryRun {
             return ExecOutcome(ok: true, via: "dry-run", postedAt: clock.now(), observed: ["copied": "picture"])
         }
@@ -875,7 +875,7 @@ public final class Executor {
         guard expected.pid == pid, node.pid == pid else { return fail("off_target_element") }
         let now = ElementReader.snapshot(node)
         if let why = ElementCheck.changed(expected, now) { return fail("stale_target", why) }
-        guard let now else { return fail("stale_target", "element gone") }
+        guard let now else { return fail("stale_target", "元素已消失") }
         let center = now.center.map { CGPoint(x: $0.x, y: $0.y) }
         if cmd.isShow {
             // Re-read and checked like any element line; then only shown.
@@ -935,7 +935,7 @@ public final class Executor {
             if out.ok { out.cursor = center }
             return out
         default:
-            return fail("bad_command: not an element command")
+            return fail("bad_command: 不是元素命令")
         }
     }
 
@@ -950,7 +950,7 @@ public final class Executor {
     /// `axOnly`: no click at the centre; a field that refuses AX focus, or a
     /// drive-mode target that is not frontmost, refuses with `ax_focus_failed`.
     static let axFocusFailed = ExecOutcome(ok: false, error: "ax_focus_failed", via: "none",
-                                           observed: ["detail": "the field refused AX focus; nothing was clicked or typed"])
+                                           observed: ["detail": "该栏位拒绝了 AX 聚焦；未点击也未输入任何内容"])
 
     func typeIntoElement(_ text: String, pid: pid_t, mapping: Mapping?, focus: () -> Bool, axOnly: Bool = false,
                          axInsert: () -> ExecOutcome?, clickCenter: () -> ExecOutcome) -> ExecOutcome {
@@ -970,7 +970,7 @@ public final class Executor {
             }
             guard waitFrontmost(pid) else {
                 return ExecOutcome(ok: false, error: "off_target_element", via: "none",
-                                   observed: ["detail": "target app is not frontmost; keys would reach another app"])
+                                   observed: ["detail": "目标应用不在前台；按键会发送到其他应用"])
             }
         }
         let prevPreferAX = preferAX

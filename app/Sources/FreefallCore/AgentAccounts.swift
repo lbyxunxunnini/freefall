@@ -60,18 +60,18 @@ public enum AgentCLI: String, CaseIterable, Sendable {
     /// The card's one line under "Signed in on this Mac".
     public var cardLine: String {
         switch self {
-        case .codex: return "Your ChatGPT plan through the Codex CLI. No API key."
-        case .claude: return "Anthropic lets only its own apps use a Claude plan. Add an Anthropic API key instead."
-        case .antigravity: return "Freefall cannot use Antigravity yet. A Gemini API key works today."
+        case .codex: return "通过 Codex CLI 使用你的 ChatGPT 套餐。无需 API 密钥。"
+        case .claude: return "Anthropic 只允许自家应用使用 Claude 套餐。请改为添加 Anthropic API 密钥。"
+        case .antigravity: return "Freefall 目前还不能使用 Antigravity。现在可以使用 Gemini API 密钥。"
         }
     }
 
     /// The card's button.
     public var buttonTitle: String {
         switch self {
-        case .codex: return "Use ChatGPT"
-        case .claude: return "Add Anthropic key"
-        case .antigravity: return "Add Gemini key"
+        case .codex: return "使用 ChatGPT"
+        case .claude: return "添加 Anthropic 密钥"
+        case .antigravity: return "添加 Gemini 密钥"
         }
     }
 

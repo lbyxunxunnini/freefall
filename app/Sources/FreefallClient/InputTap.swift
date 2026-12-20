@@ -90,7 +90,7 @@ public final class UserInputTap {
         guard let t = CGEvent.tapCreate(tap: .cgSessionEventTap, place: .headInsertEventTap, options: .listenOnly,
                                         eventsOfInterest: Self.mask, callback: cb, userInfo: ref)
         else {
-            error = "cannot create the input tap (grant Accessibility or Input Monitoring)"
+            error = "无法创建输入事件监听（请授予辅助功能或输入监控权限）"
             return false
         }
         tap = t

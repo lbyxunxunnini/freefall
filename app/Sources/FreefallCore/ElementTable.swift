@@ -35,12 +35,12 @@ public enum ElementCheck {
     /// nil when `now` is still the element the table listed; otherwise why
     /// not (the client reports any of these as `stale_target`).
     public static func changed(_ then: ElementSnapshot, _ now: ElementSnapshot?) -> String? {
-        guard let now else { return "element gone" }
-        if now.pid != then.pid { return "element in another process" }
-        if now.role != then.role { return "role changed" }
-        if now.name != then.name { return "label changed" }
-        guard now.frame.count == 4, then.frame.count == 4 else { return "frame unknown" }
-        for i in 0..<4 where abs(now.frame[i] - then.frame[i]) > tolerance { return "frame changed" }
+        guard let now else { return "元素已消失" }
+        if now.pid != then.pid { return "元素位于另一个进程" }
+        if now.role != then.role { return "角色已更改" }
+        if now.name != then.name { return "标签已更改" }
+        guard now.frame.count == 4, then.frame.count == 4 else { return "元素位置未知" }
+        for i in 0..<4 where abs(now.frame[i] - then.frame[i]) > tolerance { return "元素位置已更改" }
         return nil
     }
 }

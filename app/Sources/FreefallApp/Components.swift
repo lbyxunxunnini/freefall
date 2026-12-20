@@ -53,7 +53,7 @@ struct ModeSegments: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .help(disabled ? "Turn on Allow Drive mode in Settings first" : m.note)
+                .help(disabled ? "请先在设置中开启“允许接管模式”" : m.note)
                 .accessibilityLabel(m.title)
                 .accessibilityAddTraits(mode == m ? .isSelected : [])
             }
@@ -67,18 +67,18 @@ struct ModeSegments: View {
 extension InputMode {
     var title: String {
         switch self {
-        case .dryRun: return "Dry-run"
-        case .background: return "Background"
-        case .drive: return "Drive"
-        case .guide: return "Guide"
+        case .dryRun: return "预演"
+        case .background: return "后台"
+        case .drive: return "接管"
+        case .guide: return "引导"
         }
     }
     var note: String {
         switch self {
-        case .dryRun: return "Shows what it would do. Nothing is clicked."
-        case .background: return "Acts in your apps while you keep working. Your pointer stays put."
-        case .drive: return "Uses your real mouse and keyboard. Move to take over."
-        case .guide: return "Explains, points and draws. You do the clicking; it never acts."
+        case .dryRun: return "展示它会做什么，不会点击任何东西。"
+        case .background: return "在你继续工作时于各应用中执行操作，指针保持不动。"
+        case .drive: return "使用你真实的鼠标和键盘。移动鼠标即可接管。"
+        case .guide: return "讲解、指示并绘制标注。由你点击，它从不执行操作。"
         }
     }
 }
@@ -186,8 +186,8 @@ struct FormHeader: View {
 }
 
 func formatDuration(_ s: Double) -> String {
-    if s < 10 { return String(format: "%.1f s", s) }
-    if s < 60 { return String(format: "%.0f s", s) }
-    if s < 3600 { return String(format: "%.0f min", s / 60) }
-    return String(format: "%.0f h", s / 3600)
+    if s < 10 { return String(format: "%.1f 秒", s) }
+    if s < 60 { return String(format: "%.0f 秒", s) }
+    if s < 3600 { return String(format: "%.0f 分钟", s / 60) }
+    return String(format: "%.0f 小时", s / 3600)
 }

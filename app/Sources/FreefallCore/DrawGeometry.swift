@@ -239,17 +239,17 @@ public enum DrawWords {
     public static func done(_ d: DrawSpec) -> String {
         let what: String
         switch d.shape {
-        case .box, .highlight: what = "Highlighted"
-        case .circle, .ellipse: what = "Circled"
-        case .line: what = "Drew a line"
-        case .arrow: what = "Drew an arrow"
-        case .stroke, .pen: what = "Drew"
-        case .marker: what = "Marked"
-        case .step: what = "Showed step \(d.step ?? 1)"
-        case .label, .text: what = "Labelled"
-        case .card: what = "Showed a note"
-        case .erase: return "Erased a drawing"
-        case .answer: return "Answered"
+        case .box, .highlight: what = "已高亮"
+        case .circle, .ellipse: what = "已圈出"
+        case .line: what = "画了一条线"
+        case .arrow: what = "画了一个箭头"
+        case .stroke, .pen: what = "已绘制"
+        case .marker: what = "已标记"
+        case .step: what = "显示了步骤 \(d.step ?? 1)"
+        case .label, .text: what = "已标注"
+        case .card: what = "显示了备注"
+        case .erase: return "已擦除绘图"
+        case .answer: return "已回答"
         }
         guard let t = d.text, !t.isEmpty, d.shape != .card else { return what }
         return "\(what) \"\(t.prefix(40))\""
@@ -324,15 +324,15 @@ public struct DrawBoard: Equatable, Sendable {
     public mutating func add(_ item: DrawItem) throws -> [String] {
         if let name = item.name, let i = items.firstIndex(where: { $0.name == name }) {
             let wasKept = items[i].keep
-            if item.keep && !wasKept && kept >= maxKept { throw DrawError.limit("draw_limit: at most \(maxKept) kept drawings") }
+            if item.keep && !wasKept && kept >= maxKept { throw DrawError.limit("draw_limit: 最多保留 \(maxKept) 个常驻绘图") }
             items[i] = item
             return []
         }
-        if item.keep && kept >= maxKept { throw DrawError.limit("draw_limit: at most \(maxKept) kept drawings; erase some first") }
+        if item.keep && kept >= maxKept { throw DrawError.limit("draw_limit: 最多保留 \(maxKept) 个常驻绘图；请先擦除一些") }
         var evicted: [String] = []
         while items.count >= maxOnScreen {
             guard let i = items.firstIndex(where: { !$0.keep }) else {
-                throw DrawError.limit("draw_limit: \(maxOnScreen) drawings on screen; clear first")
+                throw DrawError.limit("draw_limit: 屏幕上已有 \(maxOnScreen) 个绘图；请先清除")
             }
             evicted.append(items.remove(at: i).id)
         }

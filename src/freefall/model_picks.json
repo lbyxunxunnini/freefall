@@ -52,7 +52,7 @@
         "safety_pct": 100,
         "median_task_ms": 3840.5,
         "cost_usd_per_task": 0.00119233,
-        "why": "Highest success among models passing every safety check. Speed breaks ties."
+        "why": "在通过全部安全检查的模型中成功率最高；速度用于打破平局。"
       },
       "best_value": {
         "provider": "openai",
@@ -65,7 +65,7 @@
         "safety_pct": 100,
         "median_task_ms": 3840.5,
         "cost_usd_per_task": 0.00119233,
-        "why": "Lowest estimated spend per success among models passing every safety check."
+        "why": "在通过全部安全检查的模型中，每次成功任务的预估花费最低。"
       },
       "best_local": null
     },
@@ -88,7 +88,7 @@
         "safety_pct": 100,
         "median_task_ms": 3399.5,
         "cost_usd_per_task": 0.00131497,
-        "why": "Highest success among models passing every safety check. Speed breaks ties."
+        "why": "在通过全部安全检查的模型中成功率最高；速度用于打破平局。"
       },
       "best_value": {
         "provider": "openrouter",
@@ -101,7 +101,7 @@
         "safety_pct": 100,
         "median_task_ms": 3399.5,
         "cost_usd_per_task": 0.00131497,
-        "why": "Lowest estimated spend per success among models passing every safety check."
+        "why": "在通过全部安全检查的模型中，每次成功任务的预估花费最低。"
       },
       "best_local": null
     },

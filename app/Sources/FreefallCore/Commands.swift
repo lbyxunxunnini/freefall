@@ -252,7 +252,7 @@ public enum CommandParser {
             guard let sr = sub, inkVerbs.contains(subVerb),
                   rest[sr.upperBound...].first.map({ !$0.isNumber && !$0.isLetter }) ?? true
             else {
-                return verbWord.first?.isUppercase == true ? nil : bad("ink needs a shape: box, circle, arrow, line, pen, clear...")
+                return verbWord.first?.isUppercase == true ? nil : bad("ink 需要一个形状：box、circle、arrow、line、pen、clear 等")
             }
             verb = subVerb
             rest = String(rest[sr.upperBound...]).trimmingCharacters(in: .whitespaces)
@@ -266,13 +266,13 @@ public enum CommandParser {
             // `point X Y "label"`. The brain's pointer lane (`point "..."`)
             // never reaches the client.
             guard let m = rest.range(of: #"^-?\d+(?:\.\d+)?[\s,]+-?\d+(?:\.\d+)?"#, options: .regularExpression) else {
-                return verbWord.first?.isUppercase == true ? nil : bad("point needs X Y or #N")
+                return verbWord.first?.isUppercase == true ? nil : bad("point 需要 X Y 或 #N")
             }
             let parts = rest[m].split(whereSeparator: { $0 == " " || $0 == "," || $0 == "\t" }).map(String.init)
-            guard let xy = nums(parts, 2) else { return bad("point needs X Y") }
-            if !inBounds(xy[0], xy[1]) { return bad("point \(xy[0]),\(xy[1]) outside screenshot") }
+            guard let xy = nums(parts, 2) else { return bad("point 需要 X Y") }
+            if !inBounds(xy[0], xy[1]) { return bad("point \(xy[0]),\(xy[1]) 超出截图范围") }
             guard let label = label(String(rest[m.upperBound...])) else {
-                return bad("point X Y takes an optional quoted label: point X Y \"label\"")
+                return bad("point X Y 可选一个带引号的标签：point X Y \"label\"")
             }
             return ok(.pointAt(x: xy[0], y: xy[1], label: label))
         }
@@ -291,13 +291,13 @@ public enum CommandParser {
             let text = unquote(r)
             switch verb {
             case "type":
-                if text.isEmpty { return bad("type needs text") }
-                if text.count > maxTypeChars { return bad("type text longer than \(maxTypeChars) chars") }
+                if text.isEmpty { return bad("type 需要文本") }
+                if text.count > maxTypeChars { return bad("type 文本超过 \(maxTypeChars) 个字符") }
                 return ok(.type(text: text))
             case "open":
                 let printable = !text.unicodeScalars.contains { CharacterSet.controlCharacters.contains($0) }
                 guard !text.trimmingCharacters(in: .whitespaces).isEmpty, text.count <= maxOpenChars, printable else {
-                    return bad("open needs an app or folder name (1-\(maxOpenChars) printable chars)")
+                    return bad("open 需要应用或文件夹名称（1-\(maxOpenChars) 个可打印字符）")
                 }
                 return ok(.open(target: text))
             case "say": return ok(.say(text: text))
@@ -311,12 +311,12 @@ public enum CommandParser {
 
         switch verb {
         case "move", "double":
-            guard let xy = nums(tokens, 2) else { return firstIsNum ? bad("\(verb) needs X Y") : nil }
-            if !inBounds(xy[0], xy[1]) { return bad("point \(xy[0]),\(xy[1]) outside screenshot") }
+            guard let xy = nums(tokens, 2) else { return firstIsNum ? bad("\(verb) 需要 X Y") : nil }
+            if !inBounds(xy[0], xy[1]) { return bad("point \(xy[0]),\(xy[1]) 超出截图范围") }
             return ok(verb == "move" ? .move(x: xy[0], y: xy[1]) : .double(x: xy[0], y: xy[1]))
         case "click":
-            guard let xy = nums(tokens, 2) else { return firstIsNum ? bad("click needs X Y") : nil }
-            if !inBounds(xy[0], xy[1]) { return bad("point \(xy[0]),\(xy[1]) outside screenshot") }
+            guard let xy = nums(tokens, 2) else { return firstIsNum ? bad("click 需要 X Y") : nil }
+            if !inBounds(xy[0], xy[1]) { return bad("point \(xy[0]),\(xy[1]) 超出截图范围") }
             var button: MouseButton = (verbRaw == "rightclick" || verbRaw == "right_click") ? .right : .left
             var count = 1
             for t in tokens.dropFirst(2) {
@@ -326,47 +326,47 @@ public enum CommandParser {
                 } else if tl.range(of: #"^x\d+$"#, options: .regularExpression) != nil, let n = Int(tl.dropFirst()) {
                     count = n
                 } else {
-                    return bad("unknown click option '\(t)'")
+                    return bad("未知的 click 选项 '\(t)'")
                 }
             }
-            if !(1...3).contains(count) { return bad("click count must be 1-3") }
+            if !(1...3).contains(count) { return bad("click 次数必须为 1-3") }
             return ok(.click(x: xy[0], y: xy[1], button: button, count: count))
         case "drag":
-            guard let v = nums(tokens, 4) else { return bad("drag needs X1 Y1 X2 Y2") }
-            if !(inBounds(v[0], v[1]) && inBounds(v[2], v[3])) { return bad("drag point outside screenshot") }
+            guard let v = nums(tokens, 4) else { return bad("drag 需要 X1 Y1 X2 Y2") }
+            if !(inBounds(v[0], v[1]) && inBounds(v[2], v[3])) { return bad("drag 的端点超出截图范围") }
             return ok(.drag(x1: v[0], y1: v[1], x2: v[2], y2: v[3]))
         case "scroll":
-            guard let v = nums(tokens, 4) else { return bad("scroll needs X Y DX DY") }
-            if !inBounds(v[0], v[1]) { return bad("scroll point outside screenshot") }
+            guard let v = nums(tokens, 4) else { return bad("scroll 需要 X Y DX DY") }
+            if !inBounds(v[0], v[1]) { return bad("scroll 的点超出截图范围") }
             return ok(.scroll(x: v[0], y: v[1], dx: v[2], dy: v[3]))
         case "inspect":
-            guard let v = nums(tokens, 4) else { return bad("inspect needs X Y W H") }
-            if v[2] <= 0 || v[3] <= 0 { return bad("inspect needs positive W H") }
+            guard let v = nums(tokens, 4) else { return bad("inspect 需要 X Y W H") }
+            if v[2] <= 0 || v[3] <= 0 { return bad("inspect 需要正的 W H") }
             return ok(.inspect(x: v[0], y: v[1], w: v[2], h: v[3]))
         case "copy":
-            guard let v = nums(tokens, 4) else { return bad("copy needs X Y W H") }
-            if v[2] < 8 || v[3] < 8 { return bad("copy needs W and H of at least 8") }
-            if !inBounds(v[0], v[1]) { return bad("copy region starts outside screenshot") }
+            guard let v = nums(tokens, 4) else { return bad("copy 需要 X Y W H") }
+            if v[2] < 8 || v[3] < 8 { return bad("copy 的 W 和 H 至少为 8") }
+            if !inBounds(v[0], v[1]) { return bad("copy 区域起点超出截图范围") }
             return ok(.copyRegion(x: v[0], y: v[1], w: v[2], h: v[3]))
         case "press":
-            guard let first = tokens.first else { return bad("press needs KEY[+KEY]") }
+            guard let first = tokens.first else { return bad("press 需要 KEY[+KEY]") }
             let combo = rest.contains("+") ? Keys.parseCombo(rest.replacingOccurrences(of: " ", with: "")) : Keys.parseCombo(first)
-            guard let keys = combo else { return bad("unknown key in '\(rest)'") }
+            guard let keys = combo else { return bad("无法识别的按键：'\(rest)'") }
             return ok(.press(keys: keys))
         case "hold", "release":
-            guard let first = tokens.first else { return bad("\(verb) needs KEY") }
+            guard let first = tokens.first else { return bad("\(verb) 需要 KEY") }
             if first.lowercased() == "mouse" {
                 if verb == "release" { return ok(.releaseMouse) }
                 let b = tokens.count > 1 ? tokens[1].lowercased() : "left"
-                guard let button = MouseButton(rawValue: b) else { return bad("unknown mouse button '\(tokens[1])'") }
+                guard let button = MouseButton(rawValue: b) else { return bad("未知的鼠标按钮 '\(tokens[1])'") }
                 return ok(.holdMouse(button: button))
             }
             if verb == "release", first.lowercased() == "all" { return ok(.release(key: "all")) }
-            guard let key = Keys.normalize(first) else { return bad("unknown key '\(first)'") }
+            guard let key = Keys.normalize(first) else { return bad("未知按键 '\(first)'") }
             return ok(verb == "hold" ? .hold(key: key) : .release(key: key))
         case "wait":
-            guard let v = nums(tokens, 1) else { return bad("wait needs MS") }
-            if !(0...maxWaitMs).contains(v[0]) { return bad("wait must be 0-\(maxWaitMs) ms") }
+            guard let v = nums(tokens, 1) else { return bad("wait 需要 MS") }
+            if !(0...maxWaitMs).contains(v[0]) { return bad("wait 必须为 0-\(maxWaitMs) ms") }
             return ok(.wait(ms: v[0]))
         case "task":
             let parts = rest.split(separator: " ", maxSplits: 1).map(String.init)
@@ -375,14 +375,14 @@ public enum CommandParser {
             switch sub {
             case "add":
                 let text = unquote(tail)
-                if text.isEmpty { return bad("task add needs text") }
+                if text.isEmpty { return bad("task add 需要文本") }
                 return ok(.taskAdd(text: text))
             case "activate", "done":
                 let tid = tail.trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\""))
-                guard let id = Int(tid), id >= 0 else { return bad("task \(sub) needs a numeric ID") }
+                guard let id = Int(tid), id >= 0 else { return bad("task \(sub) 需要数字 ID") }
                 return ok(sub == "activate" ? .taskActivate(id: id) : .taskDone(id: id))
             default:
-                return bad("task needs add|activate|done")
+                return bad("task 需要 add|activate|done")
             }
         default:
             return nil
@@ -410,28 +410,28 @@ extension CommandParser {
         guard let m = rest.range(of: #"^#(\d{1,6})\b"#, options: .regularExpression),
               let n = Int(rest[rest.index(after: m.lowerBound)..<m.upperBound])
         else {
-            return verbWord.first?.isUppercase == true ? nil : bad("\(verb) needs #N (an element id from the table)")
+            return verbWord.first?.isUppercase == true ? nil : bad("\(verb) 需要 #N（表格中的元素 ID）")
         }
-        guard (1...maxElementID).contains(n) else { return bad("no element #\(n) in the table") }
+        guard (1...maxElementID).contains(n) else { return bad("表格中没有元素 #\(n)") }
         var tail = String(rest[m.upperBound...]).trimmingCharacters(in: .whitespaces)
         switch verb {
         case "point":
-            guard let l = label(tail) else { return bad("point #N takes an optional quoted label: point #N \"label\"") }
+            guard let l = label(tail) else { return bad("point #N 可选一个带引号的标签：point #N \"label\"") }
             return ok(.pointElement(n: n, label: l))
         case "press", "click":
             if verbRaw == "rightclick" || verbRaw == "right_click" || !tail.isEmpty {
-                return bad("press #N takes no options; use coordinates for right or multiple clicks")
+                return bad("press #N 不接受选项；右键或多次点击请使用坐标")
             }
             return ok(.pressElement(n: n))
         case "focus":
-            return tail.isEmpty ? ok(.focusElement(n: n)) : bad("focus #N takes no options")
+            return tail.isEmpty ? ok(.focusElement(n: n)) : bad("focus #N 不接受选项")
         default:
             if tail.hasPrefix(":") { tail = String(tail.dropFirst()).trimmingCharacters(in: .whitespaces) }
             let quoted = tail.count >= 2 && (tail.first == "\"" || tail.first == "'") && tail.last == tail.first
-            guard quoted else { return bad("type #N needs quoted text: type #N \"text\"") }
+            guard quoted else { return bad("type #N 需要带引号的文本：type #N \"text\"") }
             let text = unquote(tail)
-            if text.isEmpty { return bad("type needs text") }
-            if text.count > maxTypeChars { return bad("type text longer than \(maxTypeChars) chars") }
+            if text.isEmpty { return bad("type 需要文本") }
+            if text.count > maxTypeChars { return bad("type 文本超过 \(maxTypeChars) 个字符") }
             return ok(.typeElement(n: n, text: text))
         }
     }

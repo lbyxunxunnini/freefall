@@ -20,8 +20,8 @@ public enum PostError: Error, CustomStringConvertible, Equatable {
     case noPostAccess
     public var description: String {
         switch self {
-        case .createFailed(let k): return "could not create \(k) event"
-        case .noPostAccess: return "no permission to post events (Accessibility)"
+        case .createFailed(let k): return "无法创建 \(k) 事件"
+        case .noPostAccess: return "没有发送事件的权限（辅助功能）"
         }
     }
 }

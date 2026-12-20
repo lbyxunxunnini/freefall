@@ -91,25 +91,25 @@ enum Shots {
             x.waitedMs = waited
             return x
         }
-        var current = TaskRecord(id: "9", title: "Search for Jev", state: "active", started: now.addingTimeInterval(-6), mode: "background")
+        var current = TaskRecord(id: "9", title: "搜索 Jev", state: "active", started: now.addingTimeInterval(-6), mode: "background")
         current.steps = [
-            step("c1", "say \"search for Jev\"", "Heard \"search for Jev\"", .done, [120, 60, 520, 40, 80, 80]),
-            step("c2", "click 712 116", "Clicked the search field", .done, [90, 40, 610, 60, 210, 130]),
-            step("c3", "type \"Jev\"", "Typed \"Jev\"", .done, [80, 40, 430, 90, 120, 80]),
-            step("c4", "click 852 116", "Press Search", .waiting, []),
-            step("c5", "done \"Check the results\"", "Check the results", .todo, []),
+            step("c1", "say \"search for Jev\"", "听到“search for Jev”", .done, [120, 60, 520, 40, 80, 80]),
+            step("c2", "click 712 116", "点击了搜索栏", .done, [90, 40, 610, 60, 210, 130]),
+            step("c3", "type \"Jev\"", "输入了“Jev”", .done, [80, 40, 430, 90, 120, 80]),
+            step("c4", "click 852 116", "按下“搜索”", .waiting, []),
+            step("c5", "done \"Check the results\"", "检查结果", .todo, []),
         ]
-        var t1 = TaskRecord(id: "8", title: "Search for Jev", state: "done", started: now.addingTimeInterval(-600), ended: now.addingTimeInterval(-591.6), mode: "background",
-                            notes: ["Typed Jev in Directory and pressed Search after the 3 s confirm. One result, Jev Lindqvist."])
+        var t1 = TaskRecord(id: "8", title: "搜索 Jev", state: "done", started: now.addingTimeInterval(-600), ended: now.addingTimeInterval(-591.6), mode: "background",
+                            notes: ["在“目录”中输入 Jev，等待 3 秒确认后按下“搜索”。找到一条结果：Jev Lindqvist。"])
         t1.steps = [
-            step("a1", "click 712 116", "Clicked the search field", .done, [90, 40, 610, 120, 180, 100]),
-            step("a2", "type \"Jev\"", "Typed into the field", .done, [80, 40, 430, 90, 120, 80]),
-            step("a3", "click 852 116", "Pressed Search", .done, [90, 40, 410, 3260, 120, 100], waited: 3000),
-            step("a4", "check \"Results for Jev\"", "Confirmed one result", .done, [60, 30, 300, 0, 0, 70]),
+            step("a1", "click 712 116", "点击了搜索栏", .done, [90, 40, 610, 120, 180, 100]),
+            step("a2", "type \"Jev\"", "在输入栏中输入", .done, [80, 40, 430, 90, 120, 80]),
+            step("a3", "click 852 116", "按下“搜索”", .done, [90, 40, 410, 3260, 120, 100], waited: 3000),
+            step("a4", "check \"Results for Jev\"", "确认找到一条结果", .done, [60, 30, 300, 0, 0, 70]),
         ]
-        let t2 = TaskRecord(id: "7", title: "Rename the Q4 deck in Finder", state: "done", started: now.addingTimeInterval(-7200), ended: now.addingTimeInterval(-7186), mode: "background")
-        let t3 = TaskRecord(id: "6", title: "Find the Kitehouse invoice in Mail", state: "done", started: now.addingTimeInterval(-14400), ended: now.addingTimeInterval(-14378), mode: "dry-run")
-        let t4 = TaskRecord(id: "5", title: "Book Thursday 3 pm with Sam", state: "stopped", started: now.addingTimeInterval(-90000), ended: now.addingTimeInterval(-89991), mode: "background")
+        let t2 = TaskRecord(id: "7", title: "在 Finder 中重命名 Q4 演示文稿", state: "done", started: now.addingTimeInterval(-7200), ended: now.addingTimeInterval(-7186), mode: "background")
+        let t3 = TaskRecord(id: "6", title: "在邮件中找到 Kitehouse 发票", state: "done", started: now.addingTimeInterval(-14400), ended: now.addingTimeInterval(-14378), mode: "dry-run")
+        let t4 = TaskRecord(id: "5", title: "与 Sam 预约周四下午 3 点", state: "stopped", started: now.addingTimeInterval(-90000), ended: now.addingTimeInterval(-89991), mode: "background")
         s.tasks = [current, t1, t2, t3, t4]
         return s
     }

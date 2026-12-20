@@ -6,7 +6,7 @@ import Foundation
 /// that page. Freefall names the page the user lands on, and says that it can
 /// be limited to chosen apps (public #1508).
 public enum ControlPermission {
-    public static let overrideName = "System & App Protection Override"
+    public static let overrideName = "系统与应用保护覆盖"
 
     static func movesToOverride(_ v: OperatingSystemVersion) -> Bool {
         v.majorVersion > 27 || (v.majorVersion == 27 && v.minorVersion >= 3)
@@ -14,14 +14,14 @@ public enum ControlPermission {
 
     /// The name System Settings shows for it on macOS `v`.
     public static func name(_ v: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> String {
-        movesToOverride(v) ? overrideName : "Accessibility"
+        movesToOverride(v) ? overrideName : "辅助功能"
     }
 
     /// One line under the permission row, nil where the old name still holds.
     public static func note(_ v: OperatingSystemVersion = ProcessInfo.processInfo.operatingSystemVersion) -> String? {
         guard movesToOverride(v) else { return nil }
-        return "On this macOS, Accessibility for apps like Freefall is called \(overrideName). "
-            + "You can choose only the apps Freefall may control (Ask First or At Any Time) "
-            + "instead of Bypass System Protections."
+        return "在这台 macOS 上，Freefall 这类应用的“辅助功能”已改名为“\(overrideName)”。"
+            + "你可以选择只允许 Freefall 控制哪些应用（“先询问”或“随时”），"
+            + "而不是“绕过系统保护”。"
     }
 }
