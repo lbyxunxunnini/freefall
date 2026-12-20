@@ -79,6 +79,18 @@ if [ -n "$UV" ]; then
 else
   "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check -e "$TARGET"
 fi
+# Intel Mac workaround: the published pyobjc-framework-CoreMedia 13.1 wheel
+# links @rpath/libswiftCoreMedia.dylib without adding an LC_RPATH, so importing
+# CoreMedia or AVFoundation fails. Rebuild that one pinned package from source
+# against this Mac's SDK; the rebuilt extension links CoreMedia.framework directly.
+if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = x86_64 ]; then
+  echo "    rebuilding pyobjc-framework-CoreMedia 13.1 for Intel"
+  "$VENV/bin/python" -m pip install --quiet --disable-pip-version-check \
+    --force-reinstall --no-deps --no-cache-dir --no-binary pyobjc-framework-CoreMedia \
+    'pyobjc-framework-CoreMedia==13.1'
+  "$VENV/bin/python" -c 'import CoreMedia, AVFoundation' \
+    || fail "the rebuilt pyobjc-framework-CoreMedia could not be imported"
+fi
 "$VENV/bin/python" -m freefall.cli --version >/dev/null || fail "the brain did not import; see the pip output above"
 echo "    brain installed (pinned dependencies)"
 
